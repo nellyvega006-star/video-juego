@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOLF &amp; TURBO — Conducción y Plataformas 2D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <!-- Top Left: Wolfdog Portrait, CAR HP, Lives -->
+      <div class="hud-panel hud-left">
+        <div class="portrait-frame" id="portraitFrame">
+          <canvas id="dogPortrait" width="76" height="76"></canvas>
+          <span class="bark-badge hidden" id="barkBadge">¡GUAU!</span>
+        </div>
+        <div class="vitals-col">
+          <div class="bar-row">
+            <span class="hud-label">CAR HP</span>
+            <span class="hud-val" id="hpText">100%</span>
+          </div>
+          <div class="bar-track hp-track">
+            <div class="bar-fill hp-fill" id="hpBar" style="width: 100%"></div>
+          </div>
+          <div class="lives-row">
+            <span class="hud-label">VIDAS</span>
+            <div class="lives-icons" id="livesIcons"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Center: SCORE & CASETS -->
+      <div class="hud-panel hud-center">
+        <div class="stat-box">
+          <span class="hud-label">SCORE</span>
+          <span class="stat-num" id="scoreText">000000</span>
+        </div>
+        <div class="divider-v"></div>
+        <div class="stat-box">
+          <span class="hud-label">CASETS</span>
+          <span class="stat-num accent-cassette" id="cassettesText">0 / 0</span>
+        </div>
+        <div class="divider-v"></div>
+        <div class="stat-box city-box">
+          <span class="hud-label" id="cityNameText">TOKIO NOCTURNO</span>
+          <div class="progress-mini">
+            <div class="progress-mini-fill" id="levelProgressBar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right: NITRO & NOW PLAYING -->
+      <div class="hud-panel hud-right">
+        <div class="nitro-col">
+          <div class="bar-row">
+            <span class="hud-label">NITRO</span>
+            <span class="hud-val accent-nitro" id="nitroText">100%</span>
+          </div>
+          <div class="bar-track nitro-track">
+            <div class="bar-fill nitro-fill" id="nitroBar" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="stereo-box">
+          <div class="stereo-top">
+            <span class="hud-label">NOW PLAYING</span>
+            <div class="eq-bars" id="eqBars">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="track-name" id="trackNameText">Calle Nocturna</div>
+          <div class="track-genre" id="trackGenreText">Urban Trap</div>
+        </div>
+        <div class="hud-actions">
+          <button class="icon-btn" id="muteBtn" title="Silenciar / Activar audio">🔊</button>
+          <button class="icon-btn" id="pauseBtn" title="Pausa (P / Esc)">⏸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Track Change Notification -->
+    <div id="musicToast" class="music-toast hidden">
+      <div class="toast-icon">🐺🎧</div>
+      <div class="toast-body">
+        <div class="toast-title">¡El copiloto cambió el casete!</div>
+        <div class="toast-track" id="toastTrackName">Sunset Boulevard — 80s Groove</div>
+      </div>
+    </div>
+
+    <!-- Co-pilot Alert Banner -->
+    <div id="alertToast" class="alert-toast hidden">
+      <span id="alertText">🐺 ¡GUAU! ¡SALTO PELIGROSO ADELANTE!</span>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="overlay-screen">
+      <div class="menu-card start-card">
+        <div class="badge-pill">EDICIÓN CINEMATOGRÁFICA 2D</div>
+        <h1 class="game-title">WOLF <span>&amp;</span> TURBO</h1>
+        <p class="subtitle">
+          Autopistas elevadas, física vehicular realista y tu lobo siberiano con gafas de sol al mando del estéreo.
+        </p>
+
+        <div class="story-strip">
+          <div class="story-item">
+            <strong>🐺 Copiloto Alerta</strong>
+            <span>Ladra antes de saltos difíciles y casetes ocultos.</span>
+          </div>
+          <div class="story-item">
+            <strong>📼 Casetes Dinámicos</strong>
+            <span>Cada casete cambia la música generada en vivo.</span>
+          </div>
+          <div class="story-item">
+            <strong>🏎️ Suspensión Real</strong>
+            <span>Inercia, transferencia de carga y nitro turbo.</span>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-item"><kbd>A</kbd> / <kbd>D</kbd> o <kbd>◀</kbd> <kbd>▶</kbd> <span>Acelerar / Frenar</span></div>
+          <div class="ctrl-item"><kbd>ESPACIO</kbd> o <kbd>W</kbd> / <kbd>▲</kbd> <span>Saltar / Impulso en rampa</span></div>
+          <div class="ctrl-item"><kbd>SHIFT</kbd> <span>Activar Nitro / Turbo</span></div>
+          <div class="ctrl-item"><kbd>P</kbd> / <kbd>ESC</kbd> <span>Pausa</span></div>
+        </div>
+
+        <div class="level-select-row">
+          <button class="city-chip active" data-level="0">1. Tokio Nocturno</button>
+          <button class="city-chip" data-level="1">2. Miami Atardecer</button>
+          <button class="city-chip" data-level="2">3. Berlín Neón</button>
+        </div>
+
+        <button id="startBtn" class="primary-btn">ARRANCAR MOTOR</button>
+      </div>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="pauseScreen" class="overlay-screen hidden">
+      <div class="menu-card">
+        <h2>JUEGO EN PAUSA</h2>
+        <p class="subtitle">El deportivo descansa en el arcén.</p>
+        <div class="btn-stack">
+          <button id="resumeBtn" class="primary-btn">CONTINUAR</button>
+          <button id="restartPauseBtn" class="secondary-btn">REINICIAR NIVEL</button>
+          <button id="menuPauseBtn" class="secondary-btn">MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY SCREEN -->
+    <div id="victoryScreen" class="overlay-screen hidden">
+      <div class="menu-card victory-card">
+        <div class="badge-pill victory-pill">¡META ALCANZADA!</div>
+        <h2 id="victoryTitle">CIUDAD COMPLETADA</h2>
+        <p class="subtitle" id="victorySubtitle">¡Tú y tu lobo siberiano dominaron la autopista!</p>
+        <div class="stats-summary">
+          <div class="sum-item"><span>SCORE TOTAL</span><strong id="vicScore">0</strong></div>
+          <div class="sum-item"><span>CASETS</span><strong id="vicCassettes">0 / 0</strong></div>
+          <div class="sum-item"><span>CAR HP</span><strong id="vicHp">100%</strong></div>
+        </div>
+        <div class="btn-stack">
+          <button id="nextLevelBtn" class="primary-btn">SIGUIENTE CIUDAD</button>
+          <button id="replayVictoryBtn" class="secondary-btn">REPETIR CIUDAD</button>
+          <button id="menuVictoryBtn" class="secondary-btn">MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameOverScreen" class="overlay-screen hidden">
+      <div class="menu-card gameover-card">
+        <div class="badge-pill danger-pill">VEHÍCULO FUERA DE SERVICIO</div>
+        <h2>GAME OVER</h2>
+        <p class="subtitle" id="gameOverReason">El deportivo sufrió demasiado daño en la autopista.</p>
+        <div class="stats-summary">
+          <div class="sum-item"><span>SCORE FINAL</span><strong id="goScore">0</strong></div>
+          <div class="sum-item"><span>CASETS</span><strong id="goCassettes">0 / 0</strong></div>
+        </div>
+        <div class="btn-stack">
+          <button id="retryBtn" class="primary-btn">REINTENTAR</button>
+          <button id="menuGameOverBtn" class="secondary-btn">MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
